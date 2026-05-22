@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/src/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seguros Médicos</title>
+    <script type="module" crossorigin src="./assets/index-qRWDdfyU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CxwwQesr.css">
+    <style>
+      /* ── Card overlay: top-right corner, small ID card style ── */
+      #ins-card-overlay {
+        display: none;
+        position: fixed;
+        top: 80px;
+        right: 24px;
+        z-index: 99999;
+      }
+      #ins-card-overlay.ic-visible {
+        display: block;
+        animation: ic-slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      }
+      @keyframes ic-slideIn {
+        from { opacity:0; transform: translateX(40px) scale(0.92); }
+        to   { opacity:1; transform: translateX(0) scale(1); }
+      }
+
+      #ins-card-wrapper {
+        position: relative;
+        width: 460px;
+        height: auto;
+        animation: ic-slideIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      }
+      #ins-card-bg {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        border-radius: 14px;
+        display: block;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.85);
+      }
+
+      /* Type badge — bottom-right */
+      #ins-card-header {
+        position: absolute;
+        bottom: 14px;
+        right: 18px;
+      }
+      #ins-card-title { display: none; }
+      #ins-card-type {
+        display: inline-block;
+        padding: 4px 14px;
+        border-radius: 14px;
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        background: #cc0000;
+        color: #ffffff;
+        font-family: Arial, sans-serif;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      }
+
+      /* Fields — left side, lower portion */
+      #ins-card-fields {
+        position: absolute;
+        left: 18px;
+        top: 65%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .ic-divider {
+        width: 130px;
+        height: 1px;
+        background: rgba(255,255,255,0.18);
+        margin: 2px 0;
+      }
+      .ic-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ic-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(255,255,255,0.55);
+        font-family: Arial, sans-serif;
+        white-space: nowrap;
+        min-width: 80px;
+      }
+      .ic-value {
+        font-size: 13px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.01em;
+        font-family: Arial, sans-serif;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+        white-space: nowrap;
+      }
+      #ic-start, #ic-end {
+        color: #ffffff;
+        text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+      }
+
+      /* Close button */
+      #ins-card-close-btn {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        background: rgba(0,0,0,0.55);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 22px;
+        height: 22px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: Arial, sans-serif;
+        line-height: 1;
+        z-index: 2;
+      }
+      #ins-card-close-btn:hover { background: #cc0000; }
+
+      #ins-card-hint { display: none; }
+      #ins-card-close { display: none; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Insurance Card Overlay -->
+    <div id="ins-card-overlay">
+      <div id="ins-card-wrapper">
+        <img id="ins-card-bg" src="../image/insurance.png" alt="Insurance Card" />
+        <button id="ins-card-close-btn" onclick="closeCard()">✕</button>
+        <div id="ins-card-header">
+          <div id="ins-card-title">Medical Insurance</div>
+          <div id="ins-card-type">STANDARD</div>
+        </div>
+        <div id="ins-card-fields">
+          <div class="ic-row">
+            <span class="ic-label">Full Name</span>
+            <span class="ic-value" id="ic-name">—</span>
+          </div>
+          <div class="ic-row">
+            <span class="ic-label">Date of Birth</span>
+            <span class="ic-value" id="ic-dob">—</span>
+          </div>
+          <div class="ic-row">
+            <span class="ic-label">Gender</span>
+            <span class="ic-value" id="ic-gender">—</span>
+          </div>
+          <div class="ic-divider"></div>
+          <div class="ic-row">
+            <span class="ic-label">Issue Date</span>
+            <span class="ic-value" id="ic-start">—</span>
+          </div>
+          <div class="ic-row">
+            <span class="ic-label">Expiry Date</span>
+            <span class="ic-value" id="ic-end">—</span>
+          </div>
+        </div>
+        <div id="ins-card-hint">Press ESC or click outside to close</div>
+        <button id="ins-card-close" onclick="(function(){document.getElementById('ins-card-overlay').classList.remove('ic-visible');fetch('https://muhaddil_insurance/closeInsuranceCard',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(function(){});})()">✕ Close</button>
+      </div>
+    </div>
+
+    <script>
+      (function() {
+        var overlay = document.getElementById('ins-card-overlay');
+        var autoCloseTimer = null;
+
+        function fmtDate(ts) {
+          var d = new Date(ts * 1000);
+          return String(d.getDate()).padStart(2,'0') + '/' +
+                 String(d.getMonth()+1).padStart(2,'0') + '/' +
+                 d.getFullYear();
+        }
+
+        window.closeCard = function() {
+          overlay.classList.remove('ic-visible');
+          if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null; }
+          fetch('https://muhaddil_insurance/closeInsuranceCard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          }).catch(function(){});
+        };
+
+        function showCard(data) {
+          document.getElementById('ic-name').textContent   = data.name   || '—';
+          document.getElementById('ic-dob').textContent    = data.dob    || '—';
+          document.getElementById('ic-gender').textContent = data.gender || '—';
+          document.getElementById('ic-start').textContent  = data.startDate ? fmtDate(data.startDate) : '—';
+          document.getElementById('ic-end').textContent    = data.endDate   ? fmtDate(data.endDate)   : '—';
+          document.getElementById('ins-card-type').textContent = (data.insuranceType || 'Standard').toUpperCase();
+          overlay.classList.add('ic-visible');
+
+          // Auto-dismiss after 12 seconds
+          if (autoCloseTimer) clearTimeout(autoCloseTimer);
+          autoCloseTimer = setTimeout(function() { window.closeCard(); }, 12000);
+        }
+
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' && overlay.classList.contains('ic-visible')) window.closeCard();
+        });
+        document.addEventListener('keyup', function(e) {
+          if ((e.key === 'Escape' || e.key === 'Backspace') && overlay.classList.contains('ic-visible')) window.closeCard();
+        });
+
+        window.addEventListener('message', function(e) {
+          if (e.data && e.data.action === 'showInsuranceCard') {
+            showCard(e.data.data);
+          }
+          if (e.data && e.data.action === 'hideInsuranceCard') {
+            overlay.classList.remove('ic-visible');
+            if (autoCloseTimer) { clearTimeout(autoCloseTimer); autoCloseTimer = null; }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
